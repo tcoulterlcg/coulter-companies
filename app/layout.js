@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Coulter Companies — A Private Holding Company · Downtown Tampa',
-  description: 'Coulter Companies acquires, builds, and operates software products designed to last decades — not quarters. Based in Downtown Tampa.',
+  title: 'Coulter Companies',
+  description: 'A private software holding company. Tampa, FL.',
 }
 
 export default function RootLayout({ children }) {
