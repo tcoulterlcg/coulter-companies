@@ -1,16 +1,9 @@
-// v2 — from the Claude Design "Coulter Companies v2" revision: sparser, modern
-// tech x private-equity restraint. Ink navy + champagne gold, serif headline
-// "Built to endure.", minimal copy, Tampa FL as a detail, no skyline.
-const INK = '#0B1120'
-const INK_DEEP = '#070B14'
-const GOLD = '#C9A96A'
-const GOLD_LIGHT = '#E3C98F'
-const MUTED = '#8B93A3'
+'use client'
+// v3 — "space" revamp: starfield, glass pill nav, glowing core with orbiting
+// glass tiles, planet-horizon glow, glass cards with cursor spotlight.
+import { useEffect, useRef } from 'react'
 
-const serif = { fontFamily: "'Playfair Display', Georgia, serif" }
-const wrap = { maxWidth: 1080, margin: '0 auto', padding: '0 28px' }
-
-function RosterHQLogo({ size }) {
+function RosterHQLogo({ size = 24 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -29,81 +22,218 @@ function RosterHQLogo({ size }) {
   )
 }
 
+const stroke = { fill: 'none', stroke: '#fff', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
+const ICONS = {
+  code: <svg viewBox="0 0 24 24" {...stroke}><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" /></svg>,
+  chart: <svg viewBox="0 0 24 24" {...stroke}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>,
+  shield: <svg viewBox="0 0 24 24" {...stroke}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>,
+  compass: <svg viewBox="0 0 24 24" {...stroke}><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg>,
+  layers: <svg viewBox="0 0 24 24" {...stroke}><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 13l9 5 9-5" /></svg>,
+  bolt: <svg viewBox="0 0 24 24" {...stroke}><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>,
+  plus: <svg viewBox="0 0 24 24" {...stroke}><path d="M12 5v14M5 12h14" /></svg>,
+  lock: <svg viewBox="0 0 24 24" {...stroke}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>,
+}
+
+const OUTER = ['rhq', 'code', 'chart', 'shield']
+const INNER = ['compass', 'layers', 'bolt']
+
 const VENTURES = [
-  { name: 'Roster HQ', status: 'live', href: 'https://rosterhq.vercel.app', logo: true, blurb: 'A franchise command center for sports gamers.' },
-  { name: 'Unannounced', status: 'soon', blurb: 'In development.' },
-  { name: 'Reserved', status: 'soon', blurb: 'Held for the right idea.' },
+  { name: 'Roster HQ', status: 'live', href: 'https://rosterhq.vercel.app', icon: <RosterHQLogo size={30} />, blurb: 'A franchise command center for sports gamers.' },
+  { name: 'Unannounced', status: 'soon', icon: <span style={{ width: 22, height: 22, display: 'block' }}>{ICONS.lock}</span>, blurb: 'In development. More soon.' },
+  { name: 'Reserved', status: 'soon', icon: <span style={{ width: 22, height: 22, display: 'block' }}>{ICONS.plus}</span>, blurb: 'Held for the right idea.' },
 ]
 
-const VALUES = [
-  'Operate, don’t flip.',
-  'Small by design.',
-  'Long horizon.',
+const STEPS = [
+  { title: 'Operate, don’t flip.', body: 'We build and run our products ourselves. No exits on a timer.' },
+  { title: 'Small by design.', body: 'Lean teams, sharp tools, and software that earns its keep.' },
+  { title: 'Long horizon.', body: 'Decisions measured in decades, not quarters.' },
 ]
+
+function Starfield() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const c = ref.current
+    const ctx = c.getContext('2d')
+    let w, h, stars, raf
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0 }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const init = () => {
+      w = c.width = window.innerWidth * dpr
+      h = c.height = window.innerHeight * dpr
+      c.style.width = window.innerWidth + 'px'
+      c.style.height = window.innerHeight + 'px'
+      const n = Math.floor((window.innerWidth * window.innerHeight) / 2600)
+      stars = Array.from({ length: n }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        z: Math.random() * 0.9 + 0.1, r: Math.random() * 1.1 + 0.2,
+        t: Math.random() * Math.PI * 2, s: Math.random() * 0.02 + 0.005,
+      }))
+    }
+    const onMove = (e) => {
+      mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2
+      mouse.ty = (e.clientY / window.innerHeight - 0.5) * 2
+    }
+    const draw = () => {
+      mouse.x += (mouse.tx - mouse.x) * 0.04
+      mouse.y += (mouse.ty - mouse.y) * 0.04
+      const scroll = window.scrollY * dpr
+      ctx.clearRect(0, 0, w, h)
+      for (const s of stars) {
+        s.t += s.s
+        const a = 0.35 + Math.sin(s.t) * 0.35 + s.z * 0.3
+        let x = s.x - mouse.x * 24 * s.z * dpr
+        let y = (s.y - mouse.y * 24 * s.z * dpr - scroll * s.z * 0.25) % h
+        if (y < 0) y += h
+        ctx.globalAlpha = Math.max(0, Math.min(1, a))
+        ctx.fillStyle = '#fff'
+        ctx.beginPath()
+        ctx.arc(x, y, s.r * dpr * (0.5 + s.z), 0, Math.PI * 2)
+        ctx.fill()
+      }
+      raf = requestAnimationFrame(draw)
+    }
+    init(); draw()
+    window.addEventListener('resize', init)
+    window.addEventListener('mousemove', onMove)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', init)
+      window.removeEventListener('mousemove', onMove)
+    }
+  }, [])
+  return <canvas ref={ref} className="stars" aria-hidden="true" />
+}
+
+function Tile({ id, angle }) {
+  const rad = (angle * Math.PI) / 180
+  return (
+    <div className="tile" style={{ left: `${50 + 50 * Math.cos(rad)}%`, top: `${50 + 50 * Math.sin(rad)}%` }}>
+      {id === 'rhq' ? <RosterHQLogo size={24} /> : ICONS[id]}
+    </div>
+  )
+}
+
+function Core() {
+  const cube = useRef(null)
+  useEffect(() => {
+    const onMove = (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2
+      const y = (e.clientY / window.innerHeight - 0.5) * 2
+      if (cube.current) cube.current.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 22}deg)`
+    }
+    window.addEventListener('mousemove', onMove)
+    return () => window.removeEventListener('mousemove', onMove)
+  }, [])
+  return (
+    <div className="core-wrap" aria-hidden="true">
+      <div className="core-rays" />
+      <div className="orbit">
+        <div className="orbit-ring" />
+        {OUTER.map((id, i) => <Tile key={id} id={id} angle={i * 90 - 45} />)}
+      </div>
+      <div className="orbit reverse">
+        <div className="orbit-ring" />
+        {INNER.map((id, i) => <Tile key={id} id={id} angle={i * 120 + 30} />)}
+      </div>
+      <div className="core-glow" />
+      <div className="core-cube" ref={cube}><span /></div>
+    </div>
+  )
+}
 
 export default function Home() {
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+    }, { threshold: 0.15 })
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  const spotlight = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+  }
+
   return (
-    <main style={{ background: INK_DEEP, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <nav style={{ ...wrap, width: '100%', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 36 }}>
-        <span style={{ ...serif, fontSize: 24, fontWeight: 600 }}>
-          Coulter <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: '0.34em', color: MUTED, textTransform: 'uppercase', marginLeft: 6 }}>Companies</span>
-        </span>
-        <div style={{ display: 'flex', gap: 30 }}>
-          <a href="#portfolio" style={{ color: MUTED, fontSize: 11, fontWeight: 600, letterSpacing: '0.22em', textDecoration: 'none' }}>PORTFOLIO</a>
-          <a href="#approach" style={{ color: MUTED, fontSize: 11, fontWeight: 600, letterSpacing: '0.22em', textDecoration: 'none' }}>APPROACH</a>
+    <main>
+      <Starfield />
+
+      <nav className="nav">
+        <a href="#top" className="brand"><span className="brand-mark" />COULTER</a>
+        <div className="nav-links">
+          <a href="#portfolio">Portfolio</a>
+          <a href="#approach">Approach</a>
+          <a href="#contact">Contact</a>
         </div>
+        <a href="mailto:hello@coultercompanies.com" className="nav-cta">Get in touch</a>
       </nav>
 
-      <header style={{ ...wrap, width: '100%', boxSizing: 'border-box', paddingTop: 150, paddingBottom: 150 }}>
-        <h1 style={{ ...serif, fontSize: 'clamp(52px, 8vw, 96px)', fontWeight: 500, lineHeight: 1.04, letterSpacing: '-0.015em', margin: 0 }}>
-          Built to <em style={{ color: GOLD_LIGHT }}>endure</em>.
-        </h1>
-        <p style={{ color: MUTED, fontSize: 18, margin: '26px 0 0' }}>A private software holding company.</p>
+      <header className="hero" id="top">
+        <div>
+          <span className="eyebrow reveal"><i />Private software holding company · Tampa, FL</span>
+          <h1 className="headline reveal">Built to <em>endure.</em></h1>
+          <p className="sub reveal">We build, own, and operate software companies for the long haul.</p>
+          <Core />
+        </div>
+        <div className="horizon" />
       </header>
 
-      <section id="portfolio" style={{ background: INK, borderTop: '1px solid rgba(201,169,106,0.14)' }}>
-        <div style={{ ...wrap, paddingTop: 80, paddingBottom: 80 }}>
-          <p style={{ color: GOLD, fontSize: 11, fontWeight: 600, letterSpacing: '0.28em', textTransform: 'uppercase', margin: '0 0 28px' }}>Portfolio</p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
+      <section className="section" id="portfolio">
+        <div className="container">
+          <div className="section-head reveal">
+            <span className="eyebrow"><i />Portfolio</span>
+            <h2>What we’re <em>building.</em></h2>
+          </div>
+          <div className="grid">
             {VENTURES.map((v) => (
-              <a key={v.name} href={v.href || undefined} target={v.href ? '_blank' : undefined} rel={v.href ? 'noreferrer' : undefined}
-                style={{
-                  display: 'flex', flexDirection: 'column', gap: 12, padding: 28, borderRadius: 4,
-                  background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(201,169,106,0.18)',
-                  textDecoration: 'none', color: 'inherit',
-                }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  {v.logo ? <RosterHQLogo size={40} /> : <span style={{ width: 40, height: 40, borderRadius: '50%', border: `1px dashed rgba(139,147,163,0.5)`, display: 'inline-block' }} />}
-                  <span style={{
-                    fontSize: 9, fontWeight: 600, letterSpacing: '0.18em', padding: '4px 10px', borderRadius: 2,
-                    color: v.status === 'live' ? GOLD_LIGHT : MUTED,
-                    border: `1px solid ${v.status === 'live' ? 'rgba(227,201,143,0.4)' : 'rgba(139,147,163,0.25)'}`,
-                  }}>
-                    {v.status === 'live' ? 'LIVE' : 'IN DEVELOPMENT'}
+              <a key={v.name} className="card reveal" onMouseMove={spotlight}
+                href={v.href || undefined} target={v.href ? '_blank' : undefined} rel={v.href ? 'noreferrer' : undefined}>
+                <div className="card-top">
+                  <div className="icon-box">{v.icon}</div>
+                  <span className={`pill ${v.status === 'live' ? 'live' : ''}`}>
+                    {v.status === 'live' && <i />}{v.status === 'live' ? 'Live' : 'In development'}
                   </span>
                 </div>
-                <h3 style={{ ...serif, margin: '4px 0 0', fontSize: 24, fontWeight: 600 }}>{v.name}</h3>
-                <p style={{ margin: 0, color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{v.blurb}</p>
+                <h3>{v.name}</h3>
+                <p>{v.blurb}</p>
+                {v.href && <span className="arrow">↗</span>}
               </a>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="approach" style={{ background: INK_DEEP }}>
-        <div style={{ ...wrap, paddingTop: 70, paddingBottom: 80, display: 'flex', gap: 48, flexWrap: 'wrap' }}>
-          {VALUES.map((v, i) => (
-            <p key={v} style={{ ...serif, margin: 0, fontSize: 21, color: '#DDE1E8' }}>
-              <span style={{ color: GOLD, fontSize: 13, marginRight: 12 }}>0{i + 1}</span>{v}
-            </p>
-          ))}
+      <section className="section" id="approach">
+        <div className="container">
+          <div className="section-head reveal">
+            <span className="eyebrow"><i />Approach</span>
+            <h2>Three ways we <em>operate.</em></h2>
+          </div>
+          <div className="steps">
+            {STEPS.map((s, i) => (
+              <div key={s.title} className="step reveal">
+                <div className="num">0{i + 1}</div>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <footer style={{ borderTop: '1px solid rgba(255,255,255,0.06)', marginTop: 'auto' }}>
-        <div style={{ ...wrap, padding: '30px 28px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-          <span style={{ color: MUTED, fontSize: 12 }}>&copy; {new Date().getFullYear()} Coulter Companies &middot; Tampa, FL</span>
-          <span style={{ color: MUTED, fontSize: 12 }}>hello@coultercompanies.com</span>
+      <section className="section contact" id="contact">
+        <div className="container reveal">
+          <span className="eyebrow"><i />Contact</span>
+          <div><a className="big" href="mailto:hello@coultercompanies.com">hello@coultercompanies.com</a></div>
+        </div>
+      </section>
+
+      <footer className="footer">
+        <div className="container">
+          <span>© {new Date().getFullYear()} Coulter Companies · Tampa, FL</span>
+          <span>Built to endure.</span>
         </div>
       </footer>
     </main>

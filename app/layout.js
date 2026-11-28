@@ -1,3 +1,5 @@
+import './globals.css'
+
 export const metadata = {
   title: 'Coulter Companies',
   description: 'A private software holding company. Tampa, FL.',
@@ -10,13 +12,11 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body style={{ margin: 0, fontFamily: "'Inter', system-ui, sans-serif", background: '#070B14', color: '#F4F1EA' }}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   )
 }
